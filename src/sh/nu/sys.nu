@@ -67,24 +67,35 @@ if $env.SYS_OS_PLAT == linux {
   }
 }
 
-# every gpu maker here, as sys_os_like lists its distros: windows lists its present display adapters, each by its pci
-# vendor or its acpi id; a linux gpu is one a graphics driver holds, so one passed to a vm through vfio is not this
-# host's; a virtual one names no maker
+# every gpu maker here, as sys_os_like lists its distros, primary or not and with a driver yet or not: windows lists its
+# present display adapters, each by its pci vendor or its acpi id; on linux each pci display device but one passed to a
+# vm (vfio-pci, pci-stub), which is the vm's, and a soc's gpu by its driver, as it is not on pci. a virtual gpu names
+# no maker
 if SYS_GPU not-in $env {
+  let driver = { |dev| try { ls --long --directory $"($dev)/driver" | get 0.target | path basename } catch { '' } }
   let gpus = match $env.SYS_OS_PLAT {
     linux => (
-      glob '/sys/class/drm/card*' | where { |c| ($c | path basename) =~ '^card\d+$' }
-        | each { |c| try { ls --long --directory $"($c)/device/driver" | get 0.target | path basename } catch { '' } }
-        | each { |d|
-          match $d {
-            amdgpu | radeon => 'amd',
-            i915 | xe => 'intel',
-            nvidia | nouveau => 'nvidia',
-            msm => 'qualcomm',
-            asahi => 'apple',
-            _ => null,
+      (
+        glob '/sys/bus/pci/devices/*'
+          | where { |d| (open --raw $"($d)/class" | str trim | str starts-with '0x03') and (do $driver $d) not-in ['vfio-pci' 'pci-stub'] }
+          | each { |d|
+            match (open --raw $"($d)/vendor" | str trim) {
+              '0x10de' => 'nvidia',
+              '0x1002' => 'amd',
+              '0x8086' => 'intel',
+              _ => null,
+            }
           }
-        }
+      ) ++ (
+        glob '/sys/class/drm/card*' | where { |c| ($c | path basename) =~ '^card\d+$' }
+          | each { |c|
+            match (do $driver $"($c)/device") {
+              msm => 'qualcomm',
+              asahi => 'apple',
+              _ => null,
+            }
+          }
+      )
     ),
     windows => (
       ^pwsh -NoLogo -NoProfile -Command '(Get-CimInstance Win32_VideoController).PNPDeviceID' | complete | get stdout | lines

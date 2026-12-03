@@ -68,16 +68,25 @@ if [[ $SYS_OS_PLAT == linux ]]; then
   fi
 fi
 
-# every gpu maker here, as sys_os_like lists its distros: a linux gpu is one a graphics driver holds, so one passed to
-# a vm through vfio is not this host's, and a virtual one names no maker
+# every gpu maker here, as sys_os_like lists its distros, primary or not and with a driver yet or not: on linux each pci
+# display device but one passed to a vm (vfio-pci, pci-stub), which is the vm's, and a soc's gpu by its driver, as
+# it is not on pci. a virtual gpu names no maker
 if [[ -z $SYS_GPU ]]; then
   _gpus=()
   if [[ $SYS_OS_PLAT == linux ]]; then
+    for _dev in /sys/bus/pci/devices/*(N); do
+      [[ $(< $_dev/class) == 0x03* ]] || continue
+      case "${$(readlink $_dev/driver):t}" in
+        vfio-pci|pci-stub) continue ;;
+      esac
+      case "$(< $_dev/vendor)" in
+        0x10de) _gpus+=(nvidia) ;;
+        0x1002) _gpus+=(amd) ;;
+        0x8086) _gpus+=(intel) ;;
+      esac
+    done
     for _card in /sys/class/drm/card<->(N); do
       case "${$(readlink $_card/device/driver):t}" in
-        amdgpu|radeon) _gpus+=(amd) ;;
-        i915|xe) _gpus+=(intel) ;;
-        nvidia|nouveau) _gpus+=(nvidia) ;;
         msm) _gpus+=(qualcomm) ;;
         asahi) _gpus+=(apple) ;;
       esac

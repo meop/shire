@@ -82,9 +82,10 @@ if ($env:SYS_OS_PLAT -eq 'linux') {
   }
 }
 
-# every gpu maker here, as sys_os_like lists its distros: windows lists its present display adapters, each by its pci
-# vendor or its acpi id; a linux gpu is one a graphics driver holds, so one passed to a vm through vfio is not this
-# host's; a virtual one names no maker
+# every gpu maker here, as sys_os_like lists its distros, primary or not and with a driver yet or not: windows lists its
+# present display adapters, each by its pci vendor or its acpi id; on linux each pci display device but one passed to a
+# vm (vfio-pci, pci-stub), which is the vm's, and a soc's gpu by its driver, as it is not on pci. a virtual gpu names
+# no maker
 if (-not $env:SYS_GPU) {
   $_gpus = if ($IsWindows) {
     (Get-CimInstance Win32_VideoController -ErrorAction Ignore).PNPDeviceID | ForEach-Object {
@@ -96,11 +97,18 @@ if (-not $env:SYS_GPU) {
       }
     }
   } elseif ($IsLinux) {
+    Get-ChildItem /sys/bus/pci/devices -ErrorAction Ignore | Where-Object {
+      (Get-Content "$($_.FullName)/class" -ErrorAction Ignore) -like '0x03*' -and
+      ((Get-Item "$($_.FullName)/driver" -ErrorAction Ignore).LinkTarget | Split-Path -Leaf) -notin 'vfio-pci', 'pci-stub'
+    } | ForEach-Object {
+      switch (Get-Content "$($_.FullName)/vendor") {
+        '0x10de' { 'nvidia' }
+        '0x1002' { 'amd' }
+        '0x8086' { 'intel' }
+      }
+    }
     Get-ChildItem /sys/class/drm -Filter 'card*' -ErrorAction Ignore | Where-Object { $_.Name -match '^card\d+$' } | ForEach-Object {
       switch ((Get-Item "$($_.FullName)/device/driver" -ErrorAction Ignore).LinkTarget | Split-Path -Leaf) {
-        { $_ -in 'amdgpu', 'radeon' } { 'amd' }
-        { $_ -in 'i915', 'xe' } { 'intel' }
-        { $_ -in 'nvidia', 'nouveau' } { 'nvidia' }
         msm { 'qualcomm' }
         asahi { 'apple' }
       }
