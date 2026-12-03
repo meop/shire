@@ -67,5 +67,41 @@ if $env.SYS_OS_PLAT == linux {
   }
 }
 
+# every gpu maker here, as sys_os_like lists its distros: windows lists its present display adapters, each by its pci
+# vendor or its acpi id; a linux gpu is one a graphics driver holds, so one passed to a vm through vfio is not this
+# host's; a virtual one names no maker
+if SYS_GPU not-in $env {
+  let gpus = match $env.SYS_OS_PLAT {
+    linux => (
+      glob '/sys/class/drm/card*' | where { |c| ($c | path basename) =~ '^card\d+$' }
+        | each { |c| try { ls --long --directory $"($c)/device/driver" | get 0.target | path basename } catch { '' } }
+        | each { |d|
+          match $d {
+            amdgpu | radeon => 'amd',
+            i915 | xe => 'intel',
+            nvidia | nouveau => 'nvidia',
+            msm => 'qualcomm',
+            asahi => 'apple',
+            _ => null,
+          }
+        }
+    ),
+    windows => (
+      ^pwsh -NoLogo -NoProfile -Command '(Get-CimInstance Win32_VideoController).PNPDeviceID' | complete | get stdout | lines
+        | each { |id|
+          if ($id =~ 'VEN_10DE') { 'nvidia' } else if ($id =~ 'VEN_1002') { 'amd' } else if ($id =~ 'VEN_8086') {
+            'intel'
+          } else if ($id =~ 'QCOM') { 'qualcomm' }
+        }
+    ),
+    darwin => (if $env.SYS_CPU_ARCH == aarch64 { ['apple'] } else { [] }),
+    _ => [],
+  } | compact | uniq | sort
+  if ($gpus | is-not-empty) {
+    $env.SYS_GPU = $gpus | str join '_'
+    $env.REQ_URL_SH = $"($env.REQ_URL_SH)&sysGpu=($env.SYS_GPU)"
+  }
+}
+
 $env.SYS_USER = whoami | str lowercase
 $env.REQ_URL_SH = $"($env.REQ_URL_SH)&sysUser=($env.SYS_USER)"

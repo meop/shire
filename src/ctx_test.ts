@@ -4,7 +4,7 @@ import { getCtx, withCtx } from './ctx.ts'
 
 Deno.test('getCtx - parses request URL and search params', () => {
   const request = new Request(
-    'http://localhost/api/test?sysCpuArch=x86_64&sysCpuVend=amd&sysOsPlat=linux&sysOs=arch&sysOsDe=plasma&sysOsVers=6.1&sysOsVersCode=bookworm&sysHost=myhost&sysUser=admin',
+    'http://localhost/api/test?sysCpuArch=x86_64&sysCpuVend=amd&sysOsPlat=linux&sysOs=arch&sysOsDe=plasma&sysGpu=amd_nvidia&sysOsVers=6.1&sysOsVersCode=bookworm&sysHost=myhost&sysUser=admin',
   )
   const context = getCtx(request)
 
@@ -15,6 +15,7 @@ Deno.test('getCtx - parses request URL and search params', () => {
   assertEquals(context.sys_os_plat, 'linux')
   assertEquals(context.sys_os, 'arch')
   assertEquals(context.sys_os_de, 'plasma')
+  assertEquals(context.sys_gpu, 'amd_nvidia')
   assertEquals(context.sys_os_vers, '6.1')
   assertEquals(context.sys_os_vers_code, 'bookworm')
   assertEquals(context.sys_host, 'myhost')

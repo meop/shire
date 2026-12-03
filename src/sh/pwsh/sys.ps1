@@ -10,8 +10,13 @@ $env:SYS_CPU_ARCH = switch ($_raw_arch) {
 }
 $env:REQ_URL_SH = "${env:REQ_URL_SH}?sysCpuArch=${env:SYS_CPU_ARCH}"
 
+# windows names its cpu's maker in the environment, as AuthenticAMD, GenuineIntel or ARMv8
 if ($IsWindows) {
-  $_raw_vend = "$(Get-WmiObject -Class Win32_Processor | Select-Object -ExpandProperty Caption)".ToLower()
+  $_raw_vend = switch -Wildcard ("${env:PROCESSOR_IDENTIFIER}".ToLower()) {
+    *authenticamd { 'amd' }
+    *genuineintel { 'intel' }
+    armv* { 'arm' }
+  }
 } elseif ($IsLinux) {
   $_raw_vend = "$(lscpu | grep --ignore-case 'model name' | cut -d ':' -f 2 | xargs)".ToLower()
 } else {
@@ -74,6 +79,38 @@ if ($env:SYS_OS_PLAT -eq 'linux') {
       $env:SYS_OS_VERS_CODE = "${VERSION_CODENAME}".ToLower()
       $env:REQ_URL_SH = "${env:REQ_URL_SH}&sysOsVersCode=${env:SYS_OS_VERS_CODE}"
     }
+  }
+}
+
+# every gpu maker here, as sys_os_like lists its distros: windows lists its present display adapters, each by its pci
+# vendor or its acpi id; a linux gpu is one a graphics driver holds, so one passed to a vm through vfio is not this
+# host's; a virtual one names no maker
+if (-not $env:SYS_GPU) {
+  $_gpus = if ($IsWindows) {
+    (Get-CimInstance Win32_VideoController -ErrorAction Ignore).PNPDeviceID | ForEach-Object {
+      switch -Wildcard ($_) {
+        *VEN_10DE* { 'nvidia' }
+        *VEN_1002* { 'amd' }
+        *VEN_8086* { 'intel' }
+        *QCOM* { 'qualcomm' }
+      }
+    }
+  } elseif ($IsLinux) {
+    Get-ChildItem /sys/class/drm -Filter 'card*' -ErrorAction Ignore | Where-Object { $_.Name -match '^card\d+$' } | ForEach-Object {
+      switch ((Get-Item "$($_.FullName)/device/driver" -ErrorAction Ignore).LinkTarget | Split-Path -Leaf) {
+        { $_ -in 'amdgpu', 'radeon' } { 'amd' }
+        { $_ -in 'i915', 'xe' } { 'intel' }
+        { $_ -in 'nvidia', 'nouveau' } { 'nvidia' }
+        msm { 'qualcomm' }
+        asahi { 'apple' }
+      }
+    }
+  } elseif ($IsMacOS -and $env:SYS_CPU_ARCH -eq 'aarch64') {
+    'apple'
+  }
+  if ($_gpus) {
+    $env:SYS_GPU = ($_gpus | Sort-Object -Unique) -join '_'
+    $env:REQ_URL_SH = "${env:REQ_URL_SH}&sysGpu=${env:SYS_GPU}"
   }
 }
 

@@ -68,5 +68,28 @@ if [[ $SYS_OS_PLAT == linux ]]; then
   fi
 fi
 
+# every gpu maker here, as sys_os_like lists its distros: a linux gpu is one a graphics driver holds, so one passed to
+# a vm through vfio is not this host's, and a virtual one names no maker
+if [[ -z $SYS_GPU ]]; then
+  _gpus=()
+  if [[ $SYS_OS_PLAT == linux ]]; then
+    for _card in /sys/class/drm/card<->(N); do
+      case "${$(readlink $_card/device/driver):t}" in
+        amdgpu|radeon) _gpus+=(amd) ;;
+        i915|xe) _gpus+=(intel) ;;
+        nvidia|nouveau) _gpus+=(nvidia) ;;
+        msm) _gpus+=(qualcomm) ;;
+        asahi) _gpus+=(apple) ;;
+      esac
+    done
+  elif [[ $SYS_OS_PLAT == darwin && $SYS_CPU_ARCH == aarch64 ]]; then
+    _gpus=(apple)
+  fi
+  if (( ${#_gpus} )); then
+    export SYS_GPU="${(j:_:)${(ou)_gpus}}"
+    export REQ_URL_SH="${REQ_URL_SH}&sysGpu=${SYS_GPU}"
+  fi
+fi
+
 export SYS_USER="${(L)$(whoami)}"
 export REQ_URL_SH="${REQ_URL_SH}&sysUser=${SYS_USER}"

@@ -35,6 +35,7 @@ export type Ctx = {
    * System OS desktop environment (optional)
    */
   sys_os_de?: string
+  sys_gpu?: string
   /**
    * System OS (optional)
    */
@@ -85,6 +86,7 @@ export function getCtx(request: Request): Ctx {
   const spSysCpuVend = getSp(usp, 'sysCpuVend')
   const spSysHost = getSp(usp, 'sysHost')
   const spSysOsDe = getSp(usp, 'sysOsDe')
+  const spSysGpu = getSp(usp, 'sysGpu')
   const spSysOs = getSp(usp, 'sysOs')
   const spSysOsLike = getSp(usp, 'sysOsLike')
   const spSysOsPlat = getSp(usp, 'sysOsPlat')
@@ -98,6 +100,7 @@ export function getCtx(request: Request): Ctx {
     sys_host: spSysHost,
     req_orig: url.origin,
     sys_os_de: spSysOsDe,
+    sys_gpu: spSysGpu,
     sys_os: spSysOs,
     sys_os_like: spSysOsLike,
     sys_os_plat: spSysOsPlat,
