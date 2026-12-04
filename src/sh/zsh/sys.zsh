@@ -71,7 +71,7 @@ fi
 
 # every gpu maker here, as sys_os_like lists its distros, primary or not and with a driver yet or not: on linux each pci
 # display device but one passed to a vm (vfio-pci, pci-stub), which is the vm's, and a soc's gpu by its driver, as
-# it is not on pci. a virtual gpu names no maker
+# it is not on pci. a vm's own gpu is named for what it is, virtio, vmware or qemu, as that is all the vm sees
 if [[ -z $SYS_GPU ]]; then
   _gpus=()
   if [[ $SYS_OS_PLAT == linux ]]; then
@@ -84,6 +84,9 @@ if [[ -z $SYS_GPU ]]; then
         0x10de) _gpus+=(nvidia) ;;
         0x1002) _gpus+=(amd) ;;
         0x8086) _gpus+=(intel) ;;
+        0x1af4) _gpus+=(virtio) ;;
+        0x15ad) _gpus+=(vmware) ;;
+        0x1234|0x1b36) _gpus+=(qemu) ;;
       esac
     done
     for _card in /sys/class/drm/card<->(N); do

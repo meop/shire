@@ -88,8 +88,8 @@ if ($env:SYS_OS_PLAT -eq 'linux') {
 
 # every gpu maker here, as sys_os_like lists its distros, primary or not and with a driver yet or not: windows lists its
 # present display adapters, each by its pci vendor or its acpi id; on linux each pci display device but one passed to a
-# vm (vfio-pci, pci-stub), which is the vm's, and a soc's gpu by its driver, as it is not on pci. a virtual gpu names
-# no maker
+# vm (vfio-pci, pci-stub), which is the vm's, and a soc's gpu by its driver, as it is not on pci. a vm's own gpu is
+# named for what it is, virtio, vmware or qemu, as that is all the vm sees
 if (-not $env:SYS_GPU) {
   $_gpus = if ($IsWindows) {
     (Get-CimInstance Win32_VideoController -ErrorAction Ignore).PNPDeviceID | ForEach-Object {
@@ -98,6 +98,10 @@ if (-not $env:SYS_GPU) {
         *VEN_1002* { 'amd' }
         *VEN_8086* { 'intel' }
         *VEN_QCOM* { 'qualcomm' }
+        *VEN_1AF4* { 'virtio' }
+        *VEN_15AD* { 'vmware' }
+        *VEN_1234* { 'qemu' }
+        *VEN_1B36* { 'qemu' }
       }
     }
   } elseif ($IsLinux) {
@@ -109,6 +113,10 @@ if (-not $env:SYS_GPU) {
         '0x10de' { 'nvidia' }
         '0x1002' { 'amd' }
         '0x8086' { 'intel' }
+        '0x1af4' { 'virtio' }
+        '0x15ad' { 'vmware' }
+        '0x1234' { 'qemu' }
+        '0x1b36' { 'qemu' }
       }
     }
     Get-ChildItem /sys/class/drm -Filter 'card*' -ErrorAction Ignore | Where-Object { $_.Name -match '^card\d+$' } | ForEach-Object {

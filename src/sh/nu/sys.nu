@@ -70,8 +70,8 @@ if $env.SYS_OS_PLAT == linux {
 
 # every gpu maker here, as sys_os_like lists its distros, primary or not and with a driver yet or not: windows lists its
 # present display adapters, each by its pci vendor or its acpi id; on linux each pci display device but one passed to a
-# vm (vfio-pci, pci-stub), which is the vm's, and a soc's gpu by its driver, as it is not on pci. a virtual gpu names
-# no maker
+# vm (vfio-pci, pci-stub), which is the vm's, and a soc's gpu by its driver, as it is not on pci. a vm's own gpu is
+# named for what it is, virtio, vmware or qemu, as that is all the vm sees
 if SYS_GPU not-in $env {
   let driver = { |dev| try { ls --long --directory $"($dev)/driver" | get 0.target | path basename } catch { '' } }
   let gpus = match $env.SYS_OS_PLAT {
@@ -84,6 +84,9 @@ if SYS_GPU not-in $env {
               '0x10de' => 'nvidia',
               '0x1002' => 'amd',
               '0x8086' => 'intel',
+              '0x1af4' => 'virtio',
+              '0x15ad' => 'vmware',
+              '0x1234' | '0x1b36' => 'qemu',
               _ => null,
             }
           }
@@ -103,7 +106,9 @@ if SYS_GPU not-in $env {
         | each { |id|
           if ($id =~ 'VEN_10DE') { 'nvidia' } else if ($id =~ 'VEN_1002') { 'amd' } else if ($id =~ 'VEN_8086') {
             'intel'
-          } else if ($id =~ 'VEN_QCOM') { 'qualcomm' }
+          } else if ($id =~ 'VEN_QCOM') { 'qualcomm' } else if ($id =~ 'VEN_1AF4') { 'virtio' } else if ($id =~ 'VEN_15AD') {
+            'vmware'
+          } else if ($id =~ 'VEN_1234|VEN_1B36') { 'qemu' }
         }
     ),
     darwin => (if $env.SYS_CPU_ARCH == aarch64 { ['apple'] } else { [] }),
