@@ -91,7 +91,7 @@ if SYS_GPU not-in $env {
         glob '/sys/class/drm/card*' | where { |c| ($c | path basename) =~ '^card\d+$' }
           | each { |c|
             match (do $driver $"($c)/device") {
-              msm => 'qualcomm',
+              $d if ($d | str starts-with msm) or $d == adreno => 'qualcomm',
               asahi => 'apple',
               _ => null,
             }
@@ -103,7 +103,7 @@ if SYS_GPU not-in $env {
         | each { |id|
           if ($id =~ 'VEN_10DE') { 'nvidia' } else if ($id =~ 'VEN_1002') { 'amd' } else if ($id =~ 'VEN_8086') {
             'intel'
-          } else if ($id =~ 'QCOM') { 'qualcomm' }
+          } else if ($id =~ 'VEN_QCOM') { 'qualcomm' }
         }
     ),
     darwin => (if $env.SYS_CPU_ARCH == aarch64 { ['apple'] } else { [] }),

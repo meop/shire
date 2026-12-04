@@ -88,7 +88,7 @@ if [[ -z $SYS_GPU ]]; then
     done
     for _card in /sys/class/drm/card<->(N); do
       case "${$(readlink $_card/device/driver):t}" in
-        msm) _gpus+=(qualcomm) ;;
+        msm*|adreno) _gpus+=(qualcomm) ;;
         asahi) _gpus+=(apple) ;;
       esac
     done

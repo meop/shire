@@ -97,7 +97,7 @@ if (-not $env:SYS_GPU) {
         *VEN_10DE* { 'nvidia' }
         *VEN_1002* { 'amd' }
         *VEN_8086* { 'intel' }
-        *QCOM* { 'qualcomm' }
+        *VEN_QCOM* { 'qualcomm' }
       }
     }
   } elseif ($IsLinux) {
@@ -113,7 +113,7 @@ if (-not $env:SYS_GPU) {
     }
     Get-ChildItem /sys/class/drm -Filter 'card*' -ErrorAction Ignore | Where-Object { $_.Name -match '^card\d+$' } | ForEach-Object {
       switch ((Get-Item "$($_.FullName)/device/driver" -ErrorAction Ignore).LinkTarget | Split-Path -Leaf) {
-        msm { 'qualcomm' }
+        { $_ -like 'msm*' -or $_ -eq 'adreno' } { 'qualcomm' }
         asahi { 'apple' }
       }
     }
