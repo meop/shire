@@ -18,15 +18,19 @@ if ($IsWindows) {
     armv* { 'arm' }
   }
 } elseif ($IsLinux) {
-  $_raw_vend = "$(lscpu | grep --ignore-case 'model name' | cut -d ':' -f 2 | xargs)".ToLower()
+  # by vendor, which a vm's cpu has though its model name is blank
+  $_raw_vend = "$(lscpu | grep '^Vendor ID:' | cut -d ':' -f 2 | xargs)".ToLower()
 } else {
   $_raw_vend = "$(sysctl machdep.cpu.brand_string 2> /dev/null | cut -d ':' -f 2 | xargs)".ToLower()
 }
 $env:SYS_CPU_VEND = switch -Wildcard ($_raw_vend) {
-  amd* { 'amd' }
-  apple* { 'apple' }
-  arm* { 'arm' }
-  intel* { 'intel' }
+  authenticamd* { 'amd'; break }
+  amd* { 'amd'; break }
+  genuineintel* { 'intel'; break }
+  intel* { 'intel'; break }
+  apple* { 'apple'; break }
+  arm* { 'arm'; break }
+  ?* { if ($env:SYS_CPU_ARCH -eq 'aarch64') { 'arm' }; break }
 }
 if ($env:SYS_CPU_VEND) {
   $env:REQ_URL_SH = "${env:REQ_URL_SH}&sysCpuVend=${env:SYS_CPU_VEND}"

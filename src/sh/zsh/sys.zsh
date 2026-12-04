@@ -6,16 +6,17 @@ case "$_raw_arch" in
 esac
 export REQ_URL_SH="${REQ_URL_SH}?sysCpuArch=${SYS_CPU_ARCH}"
 
+# the cpu's maker: linux names it by vendor, which a vm's cpu has though its model name is blank, and macos by brand
 if type lscpu > /dev/null; then
-  _raw_vend="${(L)$(lscpu | grep --ignore-case 'model name' | cut -d ':' -f 2 | xargs)}"
+  _raw_vend="${(L)$(lscpu | grep '^Vendor ID:' | cut -d ':' -f 2 | xargs)}"
 elif type sysctl > /dev/null; then
   _raw_vend="${(L)$(sysctl machdep.cpu.brand_string 2> /dev/null | cut -d ':' -f 2 | xargs)}"
 fi
 case "$_raw_vend" in
-  amd*) export SYS_CPU_VEND='amd' ;;
+  authenticamd*|amd*) export SYS_CPU_VEND='amd' ;;
+  genuineintel*|intel*) export SYS_CPU_VEND='intel' ;;
   apple*) export SYS_CPU_VEND='apple' ;;
-  arm*) export SYS_CPU_VEND='arm' ;;
-  intel*) export SYS_CPU_VEND='intel' ;;
+  ?*) [[ $SYS_CPU_ARCH == aarch64 ]] && export SYS_CPU_VEND='arm' ;;
 esac
 if [[ $SYS_CPU_VEND ]]; then
   export REQ_URL_SH="${REQ_URL_SH}&sysCpuVend=${SYS_CPU_VEND}"

@@ -5,12 +5,13 @@ $env.SYS_CPU_ARCH = match (uname | get machine | str lowercase) {
 }
 $env.REQ_URL_SH = $"($env.REQ_URL_SH)?sysCpuArch=($env.SYS_CPU_ARCH)"
 
-let _raw_vend = sys cpu | first | get name | str lowercase
+# the cpu's maker, by vendor, which a vm's cpu has though its brand is blank
+let _raw_vend = sys cpu | first | get -o vendor_id | default '' | str lowercase
 $env.SYS_CPU_VEND = match $_raw_vend {
-  $x if ($x | str starts-with amd) => 'amd',
+  $x if ($x | str starts-with authenticamd) or ($x | str starts-with amd) => 'amd',
+  $x if ($x | str starts-with genuineintel) or ($x | str starts-with intel) => 'intel',
   $x if ($x | str starts-with apple) => 'apple',
-  $x if ($x | str starts-with arm) => 'arm',
-  $x if ($x | str starts-with intel) => 'intel',
+  $x if ($x | is-not-empty) and $env.SYS_CPU_ARCH == aarch64 => 'arm',
 }
 if $env.SYS_CPU_VEND != null {
   $env.REQ_URL_SH = $"($env.REQ_URL_SH)&sysCpuVend=($env.SYS_CPU_VEND)"
@@ -45,22 +46,22 @@ if $env.SYS_OS_PLAT == linux {
       | transpose --as-record --header-row
       | load-env
 
-    if SYS_OS not-in $env and ID in $env {
+    if SYS_OS not-in $env and ($env.ID? | is-not-empty) {
       $env.SYS_OS = $env.ID | str lowercase
       $env.REQ_URL_SH = $"($env.REQ_URL_SH)&sysOs=($env.SYS_OS)"
     }
 
     if SYS_OS_LIKE not-in $env and SYS_OS in $env {
-      $env.SYS_OS_LIKE = if ID_LIKE in $env { $"($env.SYS_OS)_($env.ID_LIKE | str lowercase)" } else { $env.SYS_OS } | str replace --all ' ' '_'
+      $env.SYS_OS_LIKE = if ($env.ID_LIKE? | is-not-empty) { $"($env.SYS_OS)_($env.ID_LIKE | str lowercase)" } else { $env.SYS_OS } | str replace --all ' ' '_'
       $env.REQ_URL_SH = $"($env.REQ_URL_SH)&sysOsLike=($env.SYS_OS_LIKE)"
     }
 
-    if SYS_OS_VERS not-in $env and VERSION_ID in $env {
+    if SYS_OS_VERS not-in $env and ($env.VERSION_ID? | is-not-empty) {
       $env.SYS_OS_VERS = $env.VERSION_ID | str lowercase
       $env.REQ_URL_SH = $"($env.REQ_URL_SH)&sysOsVers=($env.SYS_OS_VERS)"
     }
 
-    if SYS_OS_VERS_CODE not-in $env and VERSION_CODENAME in $env {
+    if SYS_OS_VERS_CODE not-in $env and ($env.VERSION_CODENAME? | is-not-empty) {
       $env.SYS_OS_VERS_CODE = $env.VERSION_CODENAME | str lowercase
       $env.REQ_URL_SH = $"($env.REQ_URL_SH)&sysOsVersCode=($env.SYS_OS_VERS_CODE)"
     }
