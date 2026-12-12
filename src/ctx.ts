@@ -20,53 +20,50 @@ export type Ctx = {
    */
   req_srch: string
   /**
-   * System CPU architecture (optional)
+   * System CPU architecture
    */
   sys_cpu_arch?: string
   /**
-   * System CPU vendor (optional)
+   * System CPU vendor
    */
   sys_cpu_vend?: string
   /**
-   * System host name (optional)
+   * System host name
    */
   sys_host?: string
   /**
-   * System OS desktop environment (optional)
+   * System OS desktop environment
    */
   sys_os_de?: string
   sys_gpu?: string
   /**
-   * System OS (optional)
+   * System OS
    */
   sys_os?: string
   /**
-   * System OS like (optional)
+   * System OS like
    */
   sys_os_like?: string
   /**
-   * System OS platform (optional)
+   * System OS platform
    */
   sys_os_plat?: string
   /**
-   * System OS version (optional)
+   * System OS version
    */
   sys_os_vers?: string
   /**
-   * System OS version code (optional)
+   * System OS version code
    */
   sys_os_vers_code?: string
   /**
-   * System user name (optional)
+   * System user name
    */
   sys_user?: string
 }
 
 /**
  * Gets a search parameter value from URLSearchParams
- * @param usp - URLSearchParams object
- * @param key - The key to look up
- * @returns The value of the parameter or undefined if not found
  */
 function getSp(usp: URLSearchParams, key: string): string | undefined {
   return usp.has(key) ? (usp.get(key) ?? '') : undefined
@@ -74,8 +71,6 @@ function getSp(usp: URLSearchParams, key: string): string | undefined {
 
 /**
  * Creates a context object from a request
- * @param request - The Request object to extract context from
- * @returns A Ctx object with request and system information
  */
 export function getCtx(request: Request): Ctx {
   const url = new URL(
@@ -114,9 +109,6 @@ export function getCtx(request: Request): Ctx {
 
 /**
  * Replaces placeholders in a line with context values
- * @param line - The line containing placeholders to replace
- * @param context - The context object with values to substitute
- * @returns The line with placeholders replaced
  */
 export function withCtx(line: string, context: Ctx): string {
   let l = line

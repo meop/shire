@@ -86,10 +86,9 @@ if ($env:SYS_OS_PLAT -eq 'linux') {
   }
 }
 
-# every gpu maker here, as sys_os_like lists its distros, primary or not and with a driver yet or not: windows lists its
-# present display adapters, each by its pci vendor or its acpi id; on linux each pci display device but one passed to a
-# vm (vfio-pci, pci-stub), which is the vm's, and a soc's gpu by its driver, as it is not on pci. a vm's own gpu is
-# named for what it is, virtio, vmware or qemu, as that is all the vm sees
+# every gpu maker, primary or not, with a driver or not: on windows each present display adapter; on linux each pci
+# display device not passed to a vm (vfio-pci, pci-stub), and a soc's gpu by its driver, as it is not on pci. a vm's
+# own gpu is named virtio, vmware or qemu, as that is all the vm sees
 if (-not $env:SYS_GPU) {
   $_gpus = if ($IsWindows) {
     (Get-CimInstance Win32_VideoController -ErrorAction Ignore).PNPDeviceID | ForEach-Object {

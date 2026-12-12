@@ -82,8 +82,7 @@ function opRunSilentCmd {
   Invoke-Expression "$(($args | ForEach-Object { $_ }) -join ' ') 6>&1 5>&1 4>&1 3>&1 2>&1 | Out-Null"
 }
 
-# a yes/no question: empty, y or yes is yes, and YES answers yes without asking. with no terminal to answer from,
-# as under cron or a pipe, it is no: Read-Host would return null there, which is nobody's answer
+# empty, y or yes is yes, and YES answers yes without asking. with no terminal it is no: Read-Host would return null there, which is nobody's answer
 function opAsk {
   param([string] $question)
   if ($env:YES) {

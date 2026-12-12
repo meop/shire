@@ -6,7 +6,7 @@ import { type Sh, ShBase } from '../sh.ts'
  * @module
  */
 
-// a ctrl-c ends a nu script with 130 and no error output; the outer catch takes one that lands during the inner one.
+// the outer catch takes a ctrl-c that lands during the inner one.
 // the condition is op.nu's opInterrupted; see AGENTS.md (Ctrl-C)
 const QUIET_INTERRUPT_STOP = [
   `if ($e.debug | str starts-with 'Interrupted ') or ($e.details.code? == 'nu::shell::io::interrupted') or ($e.exit_code? in [130, -2, -1073741510]) {`,
@@ -26,7 +26,6 @@ const QUIET_INTERRUPT_TAIL = [
 
 /**
  * NuSh implementation of the Sh interface
- * This class provides methods for working with NuSh shell commands
  */
 export class NuSh extends ShBase implements Sh {
   /**
@@ -38,8 +37,6 @@ export class NuSh extends ShBase implements Sh {
 
   /**
    * Generates the invocation flags for running a value as a NuSh script
-   * @param value - The command to execute
-   * @returns The formatted flags string, without a leading binary name
    */
   override execArgs(value: string): string {
     return `--no-config-file -c ${value}`
@@ -47,17 +44,13 @@ export class NuSh extends ShBase implements Sh {
 
   /**
    * Builds the script, wrapped so a ctrl-c ends it quietly with 130
-   * @returns The full shell script as a string
    */
   override build(): string {
     return this.quietInterrupt(super.build())
   }
 
   /**
-   * Wraps a NuSh script so a ctrl-c ends it quietly with exit code 130, as it ends a zsh or pwsh one. any other
-   * error is raised again, so nu reports it and exits as it would have
-   * @param body - The script to wrap
-   * @returns The wrapped script
+   * Wraps a NuSh script so a ctrl-c ends it quietly with exit code 130; any other error is raised again
    */
   override quietInterrupt(body: string): string {
     return [...QUIET_INTERRUPT_HEAD, body, ...QUIET_INTERRUPT_TAIL].join('\n')
@@ -65,7 +58,6 @@ export class NuSh extends ShBase implements Sh {
 
   /**
    * Converts a value to a literal string for NuSh using adaptive raw string depth
-   * @param value - The value to convert
    * @returns Raw string literal with sufficient hash depth to avoid conflicts
    */
   override toLiteral(value: string): string {
@@ -82,17 +74,13 @@ export class NuSh extends ShBase implements Sh {
 
   /**
    * Returns the trace command for NuSh (empty as there's no direct equivalent)
-   * @returns Empty string
    */
   override trace(): string {
-    return '' // no direct equivalent
+    return ''
   }
 
   /**
    * Sets an environment variable in the NuSh environment
-   * @param key - Array of keys representing the variable path
-   * @param value - The value to set
-   * @returns The command to set the environment variable
    */
   override envSet(key: Array<string>, value: string): string {
     return `$env.${joinKey(...key)} = ${value}`
@@ -100,9 +88,6 @@ export class NuSh extends ShBase implements Sh {
 
   /**
    * Sets a variable in the NuSh environment
-   * @param key - Array of keys representing the variable path
-   * @param value - The value to set
-   * @returns The command to set the variable
    */
   override varSet(key: Array<string>, value: string): string {
     return `$env.${joinKey(...key)} = ${value}`
@@ -110,9 +95,6 @@ export class NuSh extends ShBase implements Sh {
 
   /**
    * Sets an array variable in the NuSh environment (applies toLiteral to each value)
-   * @param key - Array of keys representing the variable path
-   * @param values - Array of raw string values to set
-   * @returns The command to set the array variable
    */
   override varSetArr(key: Array<string>, values: Array<string>): string {
     return `$env.${joinKey(...key)} = [ ${values.map((v) => this.toLiteral(v ?? '')).join(', ')} ]`
@@ -120,8 +102,6 @@ export class NuSh extends ShBase implements Sh {
 
   /**
    * Unsets a variable from the NuSh environment
-   * @param key - Array of keys representing the variable path
-   * @returns The command to unset the variable
    */
   override varUnSet(key: Array<string>): string {
     return `hide-env ${joinKey(...key)}`

@@ -24,7 +24,6 @@ class TestCmd extends CmdBase {
   }
 
   override work(_shell: Sh, _context: Ctx, environment: EnvBase): Promise<string> {
-    // Mirror the toFullKey logic: [...scopes, name, key].slice(1)
     const key = (k: string) => [...this.scopes, this.name, k].slice(1)
     const val = environment.get(key('arg1'))
     const opt = environment.get(key('option'))
@@ -56,7 +55,6 @@ class HyphenCmd extends CmdBase {
   }
 }
 
-// a long name's hyphens are left out of its key, so --dry-run sets DRYRUN, which an env var can be named
 Deno.test('CmdBase.process - a hyphenated switch sets its key without the hyphen', async () => {
   const shell = new NuSh()
   const context = { req_orig: '', req_path: '', req_srch: '' }
@@ -147,7 +145,6 @@ Deno.test('resolveCanonicalParts - unknown flags are kept as typed', () => {
   const cmd = new RootCmd()
   assertEquals(resolveCanonicalParts(cmd, ['-z', 'sub']), ['-z', 'sub'])
   assertEquals(resolveCanonicalParts(cmd, ['sub', '-z', 'foo']), ['sub', '-z', 'foo'])
-  // an option with no value is not consumed either
   assertEquals(resolveCanonicalParts(cmd, ['-f']), ['-f'])
   assertEquals(resolveCanonicalParts(cmd, ['sub', '-f']), ['sub', '-f'])
 })
@@ -275,7 +272,6 @@ Deno.test('CmdBase.process - a flag below its level sets the level that has it, 
 
   assertEquals(await store(['snap', 'deep', '-f', '-y', 'x']), { SNAP_FULL: '1', YES: '1', SNAP_DEEP_NAMES: 'x' })
   assertEquals(await store(['-f', 'json', 'snap', 'deep', 'x']), { FORMAT: 'json', SNAP_DEEP_NAMES: 'x' })
-  // a command line and its canonical form mean the same
   const typed = ['snap', 'deep', '-fy', 'x']
   assertEquals(await store(typed), await store(resolveCanonicalParts(new RootCmd(), typed)))
 })

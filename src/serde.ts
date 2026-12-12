@@ -15,8 +15,6 @@ export enum Fmt {
 
 /**
  * Converts a string input to a Fmt enum value
- * @param input - The string to convert to format
- * @returns The corresponding Fmt enum value
  */
 export function toFmt(input: string): Fmt {
   if (input === 'json') {
@@ -27,9 +25,6 @@ export function toFmt(input: string): Fmt {
 
 /**
  * Parses input string based on the specified format
- * @param input - The input string to parse
- * @param format - The format to use for parsing
- * @returns The parsed result or null if input is empty
  */
 // deno-lint-ignore no-explicit-any
 export function parse(input: string, format: Fmt): any {
@@ -47,9 +42,6 @@ export function parse(input: string, format: Fmt): any {
 
 /**
  * Stringifies input data based on the specified format
- * @param input - The data to stringify
- * @param format - The format to use for stringification
- * @returns The stringified result
  */
 export function stringify<T>(input: T, format: Fmt): string {
   let output: string

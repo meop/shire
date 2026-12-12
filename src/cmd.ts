@@ -48,12 +48,7 @@ export interface Cmd {
 
   /**
    * Processes command parts and executes the command
-   * @param parts - Command line parts
-   * @param shell - Shell instance
-   * @param context - Execution context
-   * @param environment - Environment configuration
    * @param inherited - The levels above this command, outermost first, whose switches and options it also accepts
-   * @returns Promise resolving to command output
    */
   process(
     parts: Array<string>,
@@ -108,8 +103,6 @@ function findFlag(levels: Array<CmdLevel>, part: string) {
 /**
  * Converts shorthand flags into individual flag components
  * For example, '-abc' becomes ['-a', '-b', '-c']
- * @param parts - Array of command line parts
- * @returns Array of expanded argument parts
  */
 export function toExpandedParts(parts: Array<string>): Array<string> {
   const _parts: Array<string> = []
@@ -126,15 +119,9 @@ export function toExpandedParts(parts: Array<string>): Array<string> {
 }
 
 /**
- * Resolves command parts to their canonical form: expands combined flags,
- * replaces aliases with canonical command names, and preserves recognized
- * switches/options with their long-form keys. A flag a command does not define
- * but a command above it does is that command's, and moves to follow it. A part
- * nothing recognizes is kept as typed, for the command to make of it what it
- * will, and everything after `--` is kept as typed.
- * @param cmd - The command to resolve against
- * @param parts - Raw command line parts
- * @returns Canonical parts array
+ * Resolves command parts to their canonical form: combined flags expanded, aliases and flags in their long form. A
+ * flag a command above defines moves to follow that command; a part nothing recognizes, and everything after `--`,
+ * is kept as typed.
  */
 export function resolveCanonicalParts(cmd: Cmd, parts: Array<string>): Array<string> {
   const chain = resolveLevel(cmd, toExpandedParts(parts), [])
@@ -158,7 +145,7 @@ function resolveLevel(
       break
     }
 
-    // help is for the command it follows, as process has it
+    // help is for the command it follows
     if (part === '-h' || part === '--help') {
       out.push('--help')
       i += 1
@@ -276,7 +263,6 @@ export class CmdBase {
 
   /**
    * Creates a new CmdBase instance
-   * @param scopes - Scope path for this command
    */
   constructor(scopes: Array<string>) {
     this.scopes = scopes
@@ -284,9 +270,6 @@ export class CmdBase {
 
   /**
    * Generates help information for the command
-   * @param shell - Shell instance
-   * @param environment - Environment configuration
-   * @returns Formatted help text
    */
   help(shell: Sh, environment: Env): string {
     const body = shell.with(
@@ -307,10 +290,6 @@ export class CmdBase {
 
   /**
    * Default implementation of command work function
-   * @param shell - Shell instance
-   * @param _context - Execution context
-   * @param environment - Environment configuration
-   * @returns Promise resolving to help text
    */
   work(shell: Sh, _context: Ctx, environment: Env): Promise<string> {
     return Promise.resolve(this.help(shell, environment))
@@ -318,12 +297,7 @@ export class CmdBase {
 
   /**
    * Processes command parts and executes the command
-   * @param parts - Command line parts
-   * @param shell - Shell instance
-   * @param context - Execution context
-   * @param environment - Environment configuration
    * @param inherited - The levels above this command, outermost first, whose switches and options it also accepts
-   * @returns Promise resolving to command output
    */
   process(
     parts: Array<string>,
@@ -383,7 +357,7 @@ export class CmdBase {
       if (part.startsWith('-')) {
         const flag = findFlag([...inherited, toLevel(this)], part)
         if (flag) {
-          // a long name's hyphens are not part of the key it sets: --dry-run sets DRYRUN, a name an env var can have
+          // a long name's hyphens are not part of its key, which an env var must be able to be named
           const key = [...flag.level.scopes, (toLongKey(flag.keys, part).split('--')[1] ?? '').replaceAll('-', '')]
             .slice(1)
           if (!flag.isOption) {

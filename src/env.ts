@@ -15,26 +15,18 @@ export interface Env {
   store: Record<string, string | undefined>
   /**
    * Gets a value from the environment store using a key path
-   * @param key - Array of strings representing the key path
-   * @returns The value if found, otherwise undefined
    */
   get(key: Array<string>): string | undefined
   /**
    * Gets a split value from the environment store using a key path
-   * @param key - Array of strings representing the key path
-   * @returns Array of string values after splitting
    */
   getSplit(key: Array<string>): Array<string>
   /**
    * Sets a value in the environment store using a key path
-   * @param key - Array of strings representing the key path
-   * @param value - The value to set
    */
   set(key: Array<string>, value: string): void
   /**
    * Appends a value to an existing value in the environment store using a key path
-   * @param key - Array of strings representing the key path
-   * @param value - The value to append
    */
   setAppend(key: Array<string>, value: string): void
 }
@@ -50,8 +42,6 @@ export class EnvBase implements Env {
 
   /**
    * Gets a value from the environment store using a key path
-   * @param key - Array of strings representing the key path
-   * @returns The value if found, otherwise undefined
    */
   get(key: Array<string>): string | undefined {
     return this.store[joinKey(...key)]
@@ -59,8 +49,6 @@ export class EnvBase implements Env {
 
   /**
    * Gets a split value from the environment store using a key path
-   * @param key - Array of strings representing the key path
-   * @returns Array of string values after splitting
    */
   getSplit(key: Array<string>): Array<string> {
     return splitVal(this.get(key))
@@ -68,8 +56,6 @@ export class EnvBase implements Env {
 
   /**
    * Sets a value in the environment store using a key path
-   * @param key - Array of strings representing the key path
-   * @param value - The value to set
    */
   set(key: Array<string>, value: string): void {
     this.store[joinKey(...key)] = value
@@ -77,8 +63,6 @@ export class EnvBase implements Env {
 
   /**
    * Appends a value to an existing value in the environment store using a key path
-   * @param key - Array of strings representing the key path
-   * @param value - The value to append
    */
   setAppend(key: Array<string>, value: string): void {
     if (this.store[joinKey(...key)]) {

@@ -2,8 +2,7 @@ import { assertEquals } from '@std/assert'
 
 type Run = { code: number; stdout: string }
 
-// each shell sources its own op file and runs one line of it; a shell that is not installed answers null. the
-// switches are given as env vars, which is where every shell's op helpers read them
+// a shell that is not installed answers null; switches go in env vars, where the op helpers read them
 const SHELLS = {
   zsh: {
     op: new URL('./zsh/op.zsh', import.meta.url).pathname,
@@ -56,9 +55,8 @@ async function run(
   }
 }
 
-// the answer typed at a terminal: util-linux's script gives the shell one, and the answer is typed once the prompt is
-// up, as a person would, since a shell may read or discard what arrived before it asked. the timeout ends a shell that
-// waits past it, so a test fails rather than hangs
+// the answer is typed once the prompt is up, since a shell may discard what arrived before it asked. the timeout makes
+// a shell that waits fail the test rather than hang
 async function runPty(shell: keyof typeof SHELLS, body: string, answer: string): Promise<Run | null> {
   const s = SHELLS[shell]
   // script itself is found either way, so a shell that is not installed is looked for here

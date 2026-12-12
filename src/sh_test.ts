@@ -6,13 +6,9 @@ import { ZSh } from './sh/zsh.ts'
 
 Deno.test('NuSh - toLiteral uses adaptive raw string depth', () => {
   const nu = new NuSh()
-  // no conflict: depth 1
   assertEquals(nu.toLiteral('hello'), "r#'hello'#")
-  // single quote no hash: depth 1 (no '# in value)
   assertEquals(nu.toLiteral("some'value"), "r#'some'value'#")
-  // value contains '#: depth 2
   assertEquals(nu.toLiteral("r#'nested'#"), "r##'r#'nested'#'##")
-  // value contains '##: depth 3
   assertEquals(nu.toLiteral("r##'deep'##"), "r###'r##'deep'##'###")
 })
 
@@ -20,9 +16,7 @@ Deno.test("NuSh - toLiteral bumps depth when value starts with '#' (nu misparses
   const nu = new NuSh()
   // leading '#' at depth 1 would misparse: bump to depth 2
   assertEquals(nu.toLiteral('# comment\nrest'), "r##'# comment\nrest'##")
-  // leading '##' needs depth 3, not just 2
   assertEquals(nu.toLiteral('##double'), "r###'##double'###")
-  // '#' elsewhere (not leading) is unaffected: depth 1 still safe
   assertEquals(nu.toLiteral('hello # world'), "r#'hello # world'#")
 })
 
@@ -30,7 +24,6 @@ Deno.test('NuSh - varSetArr applies toLiteral to each value', () => {
   const nu = new NuSh()
   assertEquals(nu.varSetArr(['ARR'], ['v1', 'v2']), "$env.ARR = [ r#'v1'#, r#'v2'# ]")
   assertEquals(nu.varSetArr(['ARR'], []), '$env.ARR = [  ]')
-  // null guard: undefined coerced to empty string
   assertEquals(nu.varSetArr(['ARR'], [undefined as unknown as string]), "$env.ARR = [ r#''# ]")
 })
 

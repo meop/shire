@@ -7,13 +7,11 @@ import { Fmt } from './serde.ts'
  */
 
 /**
- * Base implementation of a server command that extends CmdBase
- * Provides standard options and switches for server operations
+ * A server command with the standard server options and switches
  */
 export class SrvBase extends CmdBase implements Cmd {
   /**
    * Creates a new SrvBase instance
-   * @param scopes - Scope path for this command
    */
   constructor(scopes: Array<string>) {
     super(scopes)

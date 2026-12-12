@@ -81,8 +81,7 @@ function opRunSilentCmd {
   eval "$*" &> /dev/null
 }
 
-# a yes/no question: empty, y or yes is yes, and YES answers yes without asking. with no terminal to answer from,
-# as under cron or a pipe, it is no: an empty read there is nobody's answer, not an enter
+# empty, y or yes is yes, and YES answers yes without asking. with no terminal it is no: an empty read there is nobody's answer, not an enter
 function opAsk {
   if [[ $YES ]]; then
     return 0
