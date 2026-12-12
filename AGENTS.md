@@ -32,7 +32,7 @@ deno task test:update  # regenerate snapshots after intentional changes
 To cut a release: bump `"version"` in `deno.json` and push to `main`.
 
 The CI pipeline (`.github/workflows/pipeline.yml`) runs: Version check → Validate (fmt + lint) → Release (GPG-signed
-tag) → Package (`deno publish` to JSR). Requires `GPG_PRIVATE_KEY` and `GPG_PASSPHRASE` repository secrets.
+tag) → Package (`deno publish` to JSR).
 
 ## Key Concepts
 
@@ -95,25 +95,8 @@ picks, and the one blank line before it is **Line spacing**'s. `op_test.ts` type
 
 ## Line spacing
 
-A blank line means the run has moved to the next step of its flow. Nothing else gets one.
-
-- Exactly one blank line before every prompt: never none, never two.
-- A prompt, the answer typed to it, and the output that answer lets through are one step: the output starts on the line
-  right below the answer.
-- Lines of one kind in a row (downloads, bins found, refresh lines, a script's output) run tight: no blank between them,
-  none after them.
-- A step never ends itself with a blank line; the step after it asks for one.
-- `-y` answers a prompt without showing it; the prompt's blank line still comes, where the prompt would have been.
-
-The rule is the same, word for word, in golie, ghpm, goup, shire, wut and wut-config.
-
-Here: `opAsk` prints the one blank line before its question, in every shell, and only when it asks: not under `YES`, and
-not with no terminal to answer from. No other op helper prints a blank line.
-
-## Comments
-
-No comment explains why code does what it does where a unit test can show it: the test is the explanation, and it fails
-when the reasoning stops holding. A comment is only for what no test can show.
+`opAsk` prints the one blank line before its question, in every shell, and only when it asks: not under `YES`, and not
+with no terminal to answer from. No other op helper prints a blank line.
 
 ## Code Formatting
 
