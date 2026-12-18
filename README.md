@@ -26,7 +26,7 @@ Or import directly:
 
 ```typescript
 import { CmdBase } from 'jsr:@meop/shire/cmd'
-import { Nushell } from 'jsr:@meop/shire/sh/nu'
+import { NuSh } from 'jsr:@meop/shire/sh/nu'
 ```
 
 ## Quick Start
@@ -70,9 +70,9 @@ class MyCmd extends CmdBase {
 Use any runtime's HTTP server — Deno, Bun, or Node:
 
 ```typescript
-import { Nushell } from '@meop/shire/sh/nu'
-import { Powershell } from '@meop/shire/sh/pwsh'
-import { Zshell } from '@meop/shire/sh/zsh'
+import { NuSh } from '@meop/shire/sh/nu'
+import { PowerSh } from '@meop/shire/sh/pwsh'
+import { ZSh } from '@meop/shire/sh/zsh'
 import { getCtx } from '@meop/shire/ctx'
 
 // Handler works with any runtime — Deno.serve(), Bun.serve(), Node's http, etc.
@@ -81,7 +81,7 @@ async function handler(request: Request): Promise<Response> {
   const parts = new URL(request.url).pathname.split('/').filter((p) => p)
 
   const shellType = parts[0] || 'zsh'
-  const shell = shellType === 'nu' ? new Nushell() : shellType === 'pwsh' ? new Powershell() : new Zshell()
+  const shell = shellType === 'nu' ? new NuSh() : shellType === 'pwsh' ? new PowerSh() : new ZSh()
 
   const cmd = new MyCmd()
   const script = await cmd.process(parts.slice(1), shell, context)
@@ -120,7 +120,7 @@ runMyCommand() {
 
 ## Core Modules
 
-- **sh.ts** - Shell abstraction for shell implementations (`Nushell`, `Powershell`, `Zshell`)
+- **sh.ts** - Shell abstraction for shell implementations (`NuSh`, `PowerSh`, `ZSh`)
 - **cmd.ts** - Command system with argument parsing and subcommand support
 - **srv.ts** - Server base with standard options (`--help`, `--debug`, `--log`, `--dry-run`, `--trace`)
 - **ctx.ts** - Context extraction from HTTP requests; all system properties pass through as raw strings
@@ -147,7 +147,7 @@ shell.varSetArr(['KEYS'], values) // array of raw strings
 Use `toLiteral()` only when embedding a value directly in another shell expression:
 
 ```typescript
-const cmd = Zshell.execStr(shell.toLiteral('echo "hello"'))
+const cmd = ZSh.execStr(shell.toLiteral('echo "hello"'))
 ```
 
 ### Ctrl-C
